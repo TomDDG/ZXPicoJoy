@@ -24,6 +24,14 @@ I've uploaded two version of the UF2 firmware. One for the Pico & one for the Pi
 - Pico Version (https://github.com/TomDDG/ZXPicoJoy/blob/main/zxpicojoym_v1.0_MinSizeRel.uf2)
 - Pico W Version (https://github.com/TomDDG/ZXPicoJoy/blob/main/zxpicojoym_v1.0_MinSizeRel_W.uf2)
 
+v1.1 - Big code tidy up (using AI) and bug fixes (kempston Up & Flash save)
+
+Only uploaded one verison of v1.1 as the W version isn't needed till Bluetooth is working.
+- Pico Version (https://github.com/TomDDG/ZXPicoJoy/blob/main/zxpicojoym_v1.1.uf2)
+
+## Use of AI
+Up to v1.0 none of the code was written with AI, it was all my own work from a lot of trial and error and reading docs. I have, however, run v1.0 through an AI agent to check for bugs, which it found, and also asked it to improve my annotation to make the code more accessible on GitHub. I did check this annotation as it got some things wrong so hopefully it is accurate. v1.1 is the result of this.
+
 ## UI Menu Layout: 9-Pin Wired Joystick
 Upon entering the menu, you will see the 9-pin Wired Joystick image. 
 - Press Enter (via the interface or the joystick) to enter the configuration sub-menus.
