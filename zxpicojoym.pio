@@ -1,0 +1,59 @@
+; ===========================================================================
+; ZX PicoJoyM - keyboard port (0xFE) handler
+; ===========================================================================
+; Watches the keyboard port read on the Spectrum bus. The Spectrum decodes
+; IORQ + RD + A0, so external OR gates pull GPIO 20 (KEYRD) low for any port
+; where A0 is 0. Only A0 is monitored, mirroring the ULA, which ignores
+; A1-A7 and A8-A15.
+;
+; Data flow:
+;   1. KEYRD goes low  ->  this machine samples 15 GPIOs into the ISR
+;   2. the address DMA channel writes that pattern into the read-address
+;      register of the data DMA channel
+;   3. the data DMA channel fetches keyOut[<pattern>] into the TX FIFO
+;   4. this machine shifts that byte onto the data bus
+;
+; GPIO map (in pins 15, base PIN_A8D0 = 0):
+;   bit 0-7   = GPIO 0-7   = data bus D0-D7
+;   bit 8-14  = GPIO 8-14  = right, left, down, up, b1, b2, b3
+; The pattern is therefore the DMA index directly, offset by the aligned base
+; of keyOut (see the >> 15 in main()).
+; ===========================================================================
+
+.program zxpicojoym
+.side_set 2 opt
+
+    ; The data DMA chain is seeded with the base of keyOut before this machine
+    ; starts. Pull block takes the top 17 bits so that, once the 15 sampled GPIO
+    ; bits are shifted in, the pair forms one full 32-bit Pico memory address.
+    pull block
+    mov x osr ; stash the high bits in scratch for later
+
+.wrap_target
+
+    ; side 0b10 = ADDON low, DATAON high: we are sampling an address phase
+    mov isr x side 0b10
+
+    ; block until the Spectrum selects the keyboard port
+    wait 0 gpio 20
+
+    ; sample the bus plus the 7 joystick inputs, autopushed to the RX FIFO.
+    ; This is what the address DMA channel consumes as a lookup index.
+    in pins 15
+
+    ; block until the data DMA channel has fetched keyOut[<pattern>]
+    pull block
+    mov y osr
+
+    ; A zero byte means there is nothing mapped to this input pattern, so skip
+    ; the data phase entirely and let the bus float (the Spectrum sees its own
+    ; pull-ups rather than a bogus byte).
+    jmp !y _nodata
+
+    ; side 0b01 = ADDON high, DATAON low: drive the byte onto the data bus
+    out pins 8 side 0b01
+
+_nodata:
+    ; hold until the port is deselected, then serve the next read
+    wait 1 gpio 20
+.wrap

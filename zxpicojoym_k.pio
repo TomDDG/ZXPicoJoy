@@ -1,0 +1,45 @@
+; ===========================================================================
+; ZX PicoJoyM - Kempston joystick port (0x1F) handler
+; ===========================================================================
+; Watches the Kempston joystick read. External logic decodes A5 + A6 + A7 plus
+; IORQ + RD, so the OR gate pulls GPIO 19 (KEMP) low. Only A5-A7 are decoded,
+; as the original interface did, which lets the port respond to mirrored
+; addresses such as 0xFF1F without false triggering on normal ULA I/O.
+;
+; Only the joystick inputs are sampled here - there is no data bus involved -
+; so the DMA index is just the 7-bit input pattern, offset by the aligned base
+; of kempOut (see the >> 7 in main()).
+; ===========================================================================
+
+.program zxpicojoym_k
+.side_set 2 opt
+
+    ; Seeded with the base of kempOut by main(). Pull block takes the top 25
+    ; bits, which combined with the 7 sampled GPIO bits forms a 32-bit address.
+    pull block
+    mov x osr
+
+.wrap_target
+
+    ; side 0b10 = ADDON low, DATAON high: address phase
+    mov isr x side 0b10
+
+    ; block until the Spectrum selects the Kempston port
+    wait 0 gpio 19
+
+    ; sample the 7 joystick inputs, autopushed to the RX FIFO as the DMA index
+    in pins 7
+
+    ; block until the data DMA channel has fetched kempOut[<pattern>]. Unlike the
+    ; keyboard machine there is no zero check: every Kempston pattern must
+    ; produce a byte, and kempOut holds 0x00 where nothing is mapped.
+    pull block
+
+    ; side 0b01 = ADDON high, DATAON low: drive the byte onto the data bus
+    out pins 8 side 0b01
+
+    ; hold until the port is deselected. The machine loops rather than serving a
+    ; single read, which is what stopped the double-jump ghosting in v0.8: the
+    ; joystick is polled continuously instead of once per address read.
+    wait 1 gpio 19
+.wrap
