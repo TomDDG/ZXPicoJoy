@@ -15,7 +15,7 @@ v1.1 - Big code tidy up (using AI) and bug fixes (kempston Up & Flash save)
 
 Only uploaded one verison of v1.1 as the W version isn't needed till Bluetooth is working.
 - Pico Version (https://github.com/TomDDG/ZXPicoJoy/blob/main/zxpicojoym_v1.1.uf2)
-- 
+
 v1.0 - First release out of beta. Lots of improvements and bug fixes since v0.2 initial release. Big thanks to @mbwum73 for testing and suggestions.
   - New menu layout making it easier to navigate and select presets
   - Added 8 configs which allows the user to create their own mappings. Configs are saved to flash so retained even after poweroff.
