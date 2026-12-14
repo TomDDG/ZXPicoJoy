@@ -15,7 +15,7 @@ v1.1 - Bug fixes and annotation
   - not setting key repeat value before first comparison, can cause weird key repeats
   - kempston set-up had wrong check for up, completely redesinged the loops to remove
   - save config copied the keymap after updating the flash, moved to before so it save is retained after poweroff
-  - not really a bug but moved lookup tables to static volatile, on the recommendation of AI, unsure if this causes issue with some Spectrums or not
+  - weird bug, not present on all machines, after moving the main key arrays to global static volatile, on the recommendation of AI, this caused issues so moved them back to volatile non-global which fixed the issues.
 
 Only uploaded one verison of v1.1 as the W version isn't needed till Bluetooth is working.
 - Pico Version (https://github.com/TomDDG/ZXPicoJoy/blob/main/zxpicojoym_v1.1_MinSizeRel.uf2)
