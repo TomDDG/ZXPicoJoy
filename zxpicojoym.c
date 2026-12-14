@@ -235,16 +235,6 @@ uint8_t mem_buffer[MEMSIZE];
 #define KEMP_TABLE_SIZE    128 // one byte per combination of the 7 inputs
 #define KEY_NONE           40  // marker: nothing mapped to this input
 
-// DMA lookup tables, rebuilt by buildLookups() and read straight by the DMA.
-//
-// The PIO machines shift a pattern of GPIOs into the ISR and the address DMA
-// channel writes that pattern into the read-address register of the data
-// channel. The tables are therefore indexed directly by the GPIO pattern
-//
-// Both tables must stay naturally aligned so the DMA can address them
-// absolutely (see main()).
-static volatile uint8_t keyOut[KEY_TABLE_SIZE] __attribute__((aligned (KEY_TABLE_SIZE)));
-static volatile uint8_t kempOut[KEMP_TABLE_SIZE] __attribute__((aligned (KEMP_TABLE_SIZE)));
 //
 // ---------------------------------------------------------------------------
 // OLED command constants
@@ -572,6 +562,17 @@ int main(void) {
     gpio_init(PIN_MENU); 
     gpio_set_dir(PIN_MENU,false); // input    
     gpio_pull_up(PIN_MENU); 
+
+    // DMA lookup tables, rebuilt by buildLookups() and read straight by the DMA.
+    //
+    // The PIO machines shift a pattern of GPIOs into the ISR and the address DMA
+    // channel writes that pattern into the read-address register of the data
+    // channel. The tables are therefore indexed directly by the GPIO pattern
+    //
+    // Both tables must stay naturally aligned so the DMA can address them
+    // absolutely (see main()).
+    volatile uint8_t keyOut[KEY_TABLE_SIZE] __attribute__((aligned (KEY_TABLE_SIZE)));
+    volatile uint8_t kempOut[KEMP_TABLE_SIZE] __attribute__((aligned (KEMP_TABLE_SIZE)));    
     //
     // ---------------------------------------------------------------------------------------
     // Set-up PIO  (4 state machines (SM) per PIO, 2 PIOs in total)
