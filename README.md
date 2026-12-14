@@ -18,7 +18,7 @@ v1.1 - Bug fixes and annotation
   - not really a bug but moved lookup tables to static volatile, on the recommendation of AI, unsure if this causes issue with some Spectrums or not
 
 Only uploaded one verison of v1.1 as the W version isn't needed till Bluetooth is working.
-- Pico Version ([https://github.com/TomDDG/ZXPicoJoy/blob/main/zxpicojoym_v1.1.uf2](https://github.com/TomDDG/ZXPicoJoy/blob/main/zxpicojoym_v1.1_MinSizeRel.uf2))
+- Pico Version (https://github.com/TomDDG/ZXPicoJoy/blob/main/zxpicojoym_v1.1_MinSizeRel.uf2)
 
 v1.0 - First release out of beta. Lots of improvements and bug fixes since v0.2 initial release. Big thanks to @mbwum73 for testing and suggestions.
   - New menu layout making it easier to navigate and select presets
